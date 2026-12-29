@@ -194,15 +194,7 @@ st.session_state.prediction else 'Waiting'
             unsafe_allow_html=True
         )
 
-#   c1, c2, c3, c4 = st.columns(4)
-#   Read gesture from st.session_state.prediction["label"] or "Waiting"
-#   Read spell from st.session_state.spell_name or "No Spell Yet"
-#   Loop over [(col, card_title, value)] and render each as:
-#       col.markdown('<div class="status-card"><b>title</b><br>value</div>', unsafe_allow_html=True)
-#   Cards: "Supported Gestures" | "Detected Gesture" | "Active Spell" | "Spell Log" (count)
 
-# def show_hud():
-#     ...
 
 
 # TODO 4 — Prediction panel  (~30 lines)
@@ -219,6 +211,22 @@ def prediction_panel(current_image: Image.Image, source_name: str):
             item['label'] = normalize_label(item['label'])
         st.session_state.prediction = pred
         spell = get_spell_name_for_gesture(pred['label'], st.session_state.gesture_mapping) 
+        st.session_state.spell_name = spell
+        st.success(f"detected gesture: {pred['label']}")
+        st.progress(float(pred['confidence']),text=f"Confidence: {pred['confidence']:.1%}")
+        c1,c2 = st.columns(2)
+        c1.markdown(f'<div class="detect=card"><b>mapped spell</b><br>{spell}</div>', unsafe_allow_html=True)
+        with st.expander('See all prediction scores'):
+            for item in pred['top_predictions']:
+                st.progress(float(item['confidence']), text=f"{item['label']} - {item['confidence']:.1%})
+                key = f"{source_name}:{pred['label']}:{pred['confidence']}:.4f}"
+                if st.session_state.last_generated_key != key:
+                    if st.button('Generatemagicfromthisimage ✅⚡',use_container_width=True):
+                        generate_magic_bundle()
+                        st.session_state.last_generated_key = key
+            except Exception as e:
+                st.error(f'Could not load or run the ZingQuark AI service. Please try later {e}')
+                           
            
 
 # ---------- PROVIDED — do not edit -------------------------------------------
